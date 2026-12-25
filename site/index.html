@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My VPN: your own VPN on your own server</title>
+<meta name="description" content="WireGuard, ad blocking, a Telegram proxy and a dashboard on any Ubuntu or Debian server. Paste one prompt into Claude or ChatGPT to set it up.">
+<meta property="og:title" content="My VPN: your own VPN on your own server">
+<meta property="og:description" content="WireGuard, ad blocking, a Telegram proxy and a dashboard on any Ubuntu or Debian server. Paste one prompt into Claude or ChatGPT to set it up.">
+<meta property="og:image" content="https://vpn.mohammedk.me/dashboard.jpg">
+<link rel="canonical" href="https://vpn.mohammedk.me/">
+<link rel="alternate" hreflang="en" href="https://vpn.mohammedk.me/">
+<link rel="alternate" hreflang="ar" href="https://vpn.mohammedk.me/ar">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
+<script src="/page.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<img src="/icon.svg" alt="My VPN">
+<button class="btn" id="theme" type="button" aria-label="Dark or light" title="Dark or light"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.500 1.500M17.200 17.200l1.500 1.500M18.700 5.300l-1.500 1.500M6.800 17.200l-1.500 1.500"/></svg></button>
+<a class="btn" href="/ar" lang="ar">العربية</a>
+<a class="btn" href="https://github.com/mohammedkmo/my-vpn">GitHub</a>
+</header>
+<main>
+<h1 class="say">Your own <b>VPN<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0,6C6,6 8,2.500 14,2.500S22,9.500 28,9.500S36,1.500 43,1.500S51,10.500 58,10.500S66,2.500 73,2.500S81,9 87,9S94,6 100,6"/></svg></b> on your own <span class="hold"><b>server<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0,6C6,6 8,2.500 14,2.500S22,9.500 28,9.500S36,1.500 43,1.500S51,10.500 58,10.500S66,2.500 73,2.500S81,9 87,9S94,6 100,6"/></svg></b>,</span> set up with <b>Claude<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0,6C6,6 8,2.500 14,2.500S22,9.500 28,9.500S36,1.500 43,1.500S51,10.500 58,10.500S66,2.500 73,2.500S81,9 87,9S94,6 100,6"/></svg></b> or <span class="hold"><b>ChatGPT<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0,6C6,6 8,2.500 14,2.500S22,9.500 28,9.500S36,1.500 43,1.500S51,10.500 58,10.500S66,2.500 73,2.500S81,9 87,9S94,6 100,6"/></svg></b>.</span></h1>
+<div class="plate">
+<div class="ask">
+<h2>Paste this into Claude or ChatGPT</h2>
+<p>It asks you a few questions, then sets everything up with you, one step at a time.</p>
+<button class="btn" type="button" data-copy="prompt" data-done="Copied"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8.500h9A1.500 1.500 0 0 1 19.500 10v9a1.500 1.500 0 0 1-1.500 1.500H9A1.500 1.500 0 0 1 7.500 19v-9A1.500 1.500 0 0 1 9 8.500ZM4.500 15.500V5A1.500 1.500 0 0 1 6 3.500h9.500"/></svg><span>Copy the prompt</span></button>
+<svg class="sky" viewBox="0 0 270 104" aria-hidden="true"><path class="back" d="M0,104V78H20V104Z"/><path class="back" d="M236,104V74H270V104Z"/><path class="back" d="M120,104V60H138V104Z"/><path class="back" d="M176,104V66H192V104Z"/><path class="front" d="M4,104V86h3v-4h3v-4h3v-4h4v4h3v4h3v4h2v-7h3v-4h3v-5h4v5h3v4h3v7h2v-4h3v-4h3v-4h4v4h3v4h3v4h3V104Z"/><path class="front" d="M72,104V70l2-3 6-16 6 16 2 3V104Z"/><path class="mast" d="M80,52V42" stroke-width="1.2"/><path class="front" d="M96,104V36H116V104Z"/><path class="mast" d="M106,36V12" stroke-width="1.4"/><path class="front" d="M136,104V34h7V24h16V30h6V104Z"/><path class="mast" d="M148,24V4" stroke-width="1.4"/><path class="front" d="M192,104V40l11,-19l11,19V104Z"/><path class="mast" d="M228,104V30" stroke-width="3.4"/><path class="front" d="M221,48h14l-2.5,8h-9Z"/><path class="mast" d="M228,34V14" stroke-width="1.2"/><path class="front" d="M243,104V62H254V104Z"/><path class="front" d="M256,104V54H267V104Z"/><rect class="lamp lit" x="12.6" y="84" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="12.6" y="92" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="32.6" y="82" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="32.6" y="91" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="52.6" y="84" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="52.6" y="92" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="22.6" y="93" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="42.6" y="93" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="78.6" y="75" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="78.6" y="84" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="99.1" y="43" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="104.6" y="43" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="110.2" y="43" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="99.1" y="50" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="104.6" y="50" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="110.2" y="50" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="99.1" y="57" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="104.6" y="57" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="110.2" y="57" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="99.1" y="64" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="104.6" y="64" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="110.2" y="64" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="99.1" y="71" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="104.6" y="71" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="110.2" y="71" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="99.1" y="78" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="104.6" y="78" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="110.2" y="78" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="99.1" y="85" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="104.6" y="85" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="110.2" y="85" width="2.8" height="3.4" rx="0.6"/><rect class="lamp" x="99.1" y="92" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="104.6" y="92" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="110.2" y="92" width="2.8" height="3.4" rx="0.6"/><rect class="lamp lit" x="139.5" y="38" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="146.0" y="38" width="3.0" height="3.4" rx="0.6"/><rect class="lamp" x="152.5" y="38" width="3.0" height="3.4" rx="0.6"/><rect class="lamp" x="159.0" y="38" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="139.5" y="45" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="146.0" y="45" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="152.5" y="45" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="159.0" y="45" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="139.5" y="52" width="3.0" height="3.4" rx="0.6"/><rect class="lamp" x="146.0" y="52" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="152.5" y="52" width="3.0" height="3.4" rx="0.6"/><rect class="lamp" x="159.0" y="52" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="139.5" y="59" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="146.0" y="59" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="152.5" y="59" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="159.0" y="59" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="139.5" y="66" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="146.0" y="66" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="152.5" y="66" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="159.0" y="66" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="139.5" y="73" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="146.0" y="73" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="152.5" y="73" width="3.0" height="3.4" rx="0.6"/><rect class="lamp" x="159.0" y="73" width="3.0" height="3.4" rx="0.6"/><rect class="lamp" x="139.5" y="80" width="3.0" height="3.4" rx="0.6"/><rect class="lamp" x="146.0" y="80" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="152.5" y="80" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="159.0" y="80" width="3.0" height="3.4" rx="0.6"/><rect class="lamp" x="139.5" y="87" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="146.0" y="87" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="152.5" y="87" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="159.0" y="87" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="139.5" y="94" width="3.0" height="3.4" rx="0.6"/><rect class="lamp" x="146.0" y="94" width="3.0" height="3.4" rx="0.6"/><rect class="lamp lit" x="152.5" y="94" width="3.0" height="3.4" rx="0.6"/><rect class="lamp" x="159.0" y="94" width="3.0" height="3.4" rx="0.6"/><rect class="lamp" x="195.4" y="48" width="3.1" height="3.4" rx="0.6"/><rect class="lamp lit" x="201.5" y="48" width="3.1" height="3.4" rx="0.6"/><rect class="lamp" x="207.6" y="48" width="3.1" height="3.4" rx="0.6"/><rect class="lamp" x="195.4" y="55" width="3.1" height="3.4" rx="0.6"/><rect class="lamp" x="201.5" y="55" width="3.1" height="3.4" rx="0.6"/><rect class="lamp lit" x="207.6" y="55" width="3.1" height="3.4" rx="0.6"/><rect class="lamp lit" x="195.4" y="62" width="3.1" height="3.4" rx="0.6"/><rect class="lamp" x="201.5" y="62" width="3.1" height="3.4" rx="0.6"/><rect class="lamp lit" x="207.6" y="62" width="3.1" height="3.4" rx="0.6"/><rect class="lamp lit" x="195.4" y="69" width="3.1" height="3.4" rx="0.6"/><rect class="lamp" x="201.5" y="69" width="3.1" height="3.4" rx="0.6"/><rect class="lamp lit" x="207.6" y="69" width="3.1" height="3.4" rx="0.6"/><rect class="lamp" x="195.4" y="76" width="3.1" height="3.4" rx="0.6"/><rect class="lamp" x="201.5" y="76" width="3.1" height="3.4" rx="0.6"/><rect class="lamp" x="207.6" y="76" width="3.1" height="3.4" rx="0.6"/><rect class="lamp" x="195.4" y="83" width="3.1" height="3.4" rx="0.6"/><rect class="lamp lit" x="201.5" y="83" width="3.1" height="3.4" rx="0.6"/><rect class="lamp" x="207.6" y="83" width="3.1" height="3.4" rx="0.6"/><rect class="lamp lit" x="195.4" y="90" width="3.1" height="3.4" rx="0.6"/><rect class="lamp lit" x="201.5" y="90" width="3.1" height="3.4" rx="0.6"/><rect class="lamp" x="207.6" y="90" width="3.1" height="3.4" rx="0.6"/><rect class="lamp lit" x="246.8" y="69" width="3.4" height="3.4" rx="0.6"/><rect class="lamp lit" x="246.8" y="76" width="3.4" height="3.4" rx="0.6"/><rect class="lamp" x="246.8" y="83" width="3.4" height="3.4" rx="0.6"/><rect class="lamp" x="246.8" y="90" width="3.4" height="3.4" rx="0.6"/><rect class="lamp" x="259.8" y="61" width="3.4" height="3.4" rx="0.6"/><rect class="lamp" x="259.8" y="68" width="3.4" height="3.4" rx="0.6"/><rect class="lamp" x="259.8" y="75" width="3.4" height="3.4" rx="0.6"/><rect class="lamp" x="259.8" y="82" width="3.4" height="3.4" rx="0.6"/><rect class="lamp lit" x="259.8" y="89" width="3.4" height="3.4" rx="0.6"/><rect class="lamp" x="259.8" y="96" width="3.4" height="3.4" rx="0.6"/></svg>
+</div>
+<div class="sheet" id="prompt" tabindex="0" role="region" aria-label="The prompt">Help me set up my own private VPN with this open source package:
+https://github.com/mohammedkmo/my-vpn
+
+It puts WireGuard, ad blocking, a Telegram proxy and a small dashboard on one server that I own. If you can open links, read its README first. If you cannot, the steps below are enough.
+
+Go one step at a time, in the language I write in, in plain words. Wait for my answer before the next step.
+
+1. Server. Ask if I already have one. Any provider works: DigitalOcean, Hetzner, AWS, Vultr or a server I already have. It needs Ubuntu 22.04 or newer (or Debian 12 or newer), a public IPv4 address, 512 MB of memory or more, and nothing else using port 443. If I have none, help me pick a provider and a city, and tell me the monthly price. I create the account and pay myself.
+
+2. Firewall. If the provider has one, tell me where to open UDP 51820 and TCP 443 for everyone. Leave SSH (TCP 22) as it is. Nothing else needs to be open.
+
+3. Details. Ask which city the server is in, my time zone (such as Asia/Baghdad), and a name for my first device.
+
+4. Connect to the server over SSH. If you can run commands on my computer, show me each one and run it after I agree. If you cannot, give me one command at a time to paste, and tell me what I should see.
+
+5. Install. Run this on the server with my details filled in. Leave out "sudo" if I am logged in as root:
+
+curl -fsSL https://github.com/mohammedkmo/my-vpn/archive/refs/heads/main.tar.gz | tar -xz
+cd my-vpn-main
+sudo ./install.sh --city "Frankfurt" --timezone "Asia/Baghdad" --device "Phone"
+
+It takes about two minutes and ends with a list of checks. Every line should say ok.
+
+6. My codes. Tell me to run this myself, in my own terminal: sudo my-vpn show
+It prints my QR code, dashboard password and Telegram link. I scan the code with the WireGuard app, turn the VPN on, then open http://10.66.0.1
+
+7. Check. Run: sudo my-vpn check
+The last line shows when a device last connected.
+
+Rules for you:
+- Never run "my-vpn show", "add", "telegram" or "password" yourself, and never ask me to paste what they print. The same goes for passwords, private keys and QR codes.
+- Ask before anything that costs money, deletes something, or changes SSH settings.
+- If something fails, read the message and fix the cause. Do not wipe the server or remove other software to get past it.</div>
+</div>
+<section>
+<h2>How it goes</h2>
+<ol class="steps">
+<li><h3>Get a server</h3><p>Any provider works: DigitalOcean, Hetzner, AWS, or a server you already have. The smallest Ubuntu one is enough.</p></li>
+<li><h3>Paste the prompt</h3><p>The AI installs everything with one command. That part takes about two minutes.</p></li>
+<li><h3>Scan the code</h3><p>Your server shows a QR code. Scan it with the WireGuard app on your phone, and you are connected.</p></li>
+</ol>
+</section>
+<section>
+<h2>What you get</h2>
+<figure><img src="/dashboard.jpg" width="2360" height="1600" loading="lazy" alt="The dashboard with sample data: two devices connected through Frankfurt, their speed, and the ads that were blocked"></figure>
+<ul class="gets">
+<li><h3>A VPN</h3><p>For your phone, laptop, TV and family.</p></li>
+<li><h3>Fewer ads</h3><p>Ads, trackers and dangerous sites stop at your server.</p></li>
+<li><h3>Telegram proxy</h3><p>A link that works even without the VPN.</p></li>
+<li><h3>A dashboard</h3><p>In English and Arabic. Only your devices can open it.</p></li>
+</ul>
+</section>
+<section class="hand">
+<h2>Set it up yourself</h2>
+<p>Use Ubuntu 22.04 or Debian 12, or newer. If your provider has a firewall, open <span class="ip">UDP 51820</span> and <span class="ip">TCP 443</span>. Then run this on the server:</p>
+<div class="code"><pre id="commands" tabindex="0">curl -fsSL https://github.com/mohammedkmo/my-vpn/archive/refs/heads/main.tar.gz | tar -xz
+cd my-vpn-main
+sudo ./install.sh
+sudo my-vpn show</pre><button class="btn" type="button" data-copy="commands" data-done="Copied"><span>Copy</span></button></div>
+</section>
+<section>
+<h2>Good to know</h2>
+<ul class="facts">
+<li>My VPN is free. You only pay your provider for the server.</li>
+<li>Your QR code, password and Telegram link are secrets. The prompt tells the AI never to ask for them.</li>
+<li>It hides your traffic from the network you are on. It does not make you anonymous, because the server is in your name.</li>
+<li>Some countries restrict VPNs and proxies. Check the rules that apply to you.</li>
+</ul>
+</section>
+</main>
+<footer>Free and open source under the MIT licence. <a href="https://github.com/mohammedkmo/my-vpn">Read the code on GitHub</a></footer>
+</div>
+<div id="said" class="offscreen" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[Unit]
+Description=My VPN dashboard
+After=network.target wg-quick@wg0.service
+[Service]
+ExecStart=/usr/bin/python3 -I -B /opt/my-vpn/panel.py
+Restart=always
+RestartSec=3
+MemoryMax=120M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/etc/wireguard /var/lib/my-vpn
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+[Install]
+WantedBy=multi-user.target

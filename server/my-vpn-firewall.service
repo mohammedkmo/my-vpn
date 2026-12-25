@@ -1,0 +1,10 @@
+[Unit]
+Description=My VPN firewall rules
+After=network-pre.target ufw.service
+Before=wg-quick@wg0.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/my-vpn-firewall up
+[Install]
+WantedBy=multi-user.target

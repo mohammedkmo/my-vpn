@@ -1,0 +1,68 @@
+#!/usr/bin/python3 -I
+"""Installs and updates the two stand-alone programs, mtg and AdGuard Home, from their official GitHub releases.
+Takes the newest release that is at least 5 days old, keeps the major version this package was tested with, and
+matches GitHub's SHA-256. After an update it goes back to the old version if the program does not come back healthy."""
+import datetime, hashlib, json, os, re, subprocess, sys, tarfile, tempfile, time, urllib.request
+
+INSTALL = '--install' in sys.argv
+ARCH = {'x86_64': 'amd64', 'aarch64': 'arm64'}[os.uname().machine]
+APPS = [
+    dict(name='mtg', repo='9seconds/mtg', major=2, asset=rf'^mtg-[\d.]+-linux-{ARCH}\.tar\.gz$', bin='/usr/local/bin/mtg', member='mtg', svc='mtg',
+         check=['bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/443']),
+    dict(name='AdGuard Home', repo='AdguardTeam/AdGuardHome', major=1, asset=rf'^AdGuardHome_linux_{ARCH}\.tar\.gz$', bin='/opt/adguardhome/AdGuardHome', member='AdGuardHome', svc='adguardhome',
+         check=['bash', '-c', 'dig +time=3 +tries=1 @10.66.0.1 example.com | grep -q "status: NOERROR"']),
+]
+
+def get(url):
+    for wait in (3, 10, 0):
+        try: return urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'my-vpn-update'}), timeout=60).read()
+        except OSError:
+            if not wait: raise
+            time.sleep(wait)
+
+def version(s): return tuple(map(int, re.search(r'(\d+)\.(\d+)\.(\d+)', s).groups()))
+
+def newest(a):
+    now = datetime.datetime.now(datetime.timezone.utc); found = []
+    for r in json.loads(get(f"https://api.github.com/repos/{a['repo']}/releases?per_page=40")):
+        if r['draft'] or r['prerelease'] or not re.match(r'^v?\d+\.\d+\.\d+$', r['tag_name']): continue
+        v = version(r['tag_name']); asset = next((x for x in r['assets'] if re.match(a['asset'], x['name']) and x.get('digest')), None)
+        if asset and v[0] == a['major'] and (now - datetime.datetime.fromisoformat(r['published_at'].replace('Z', '+00:00'))).days >= 5: found.append((v, asset))
+    if not found: raise RuntimeError('no suitable release found')
+    return max(found, key=lambda x: x[0])
+
+def fetch(a, asset):
+    blob = get(asset['browser_download_url'])
+    if 'sha256:' + hashlib.sha256(blob).hexdigest() != asset['digest']: raise RuntimeError('the download does not match its checksum')
+    with tempfile.TemporaryFile() as f:
+        f.write(blob); f.seek(0)
+        with tarfile.open(fileobj=f) as t:
+            return t.extractfile(next(x for x in t.getmembers() if x.isfile() and os.path.basename(x.name) == a['member'])).read()
+
+def place(a, blob):
+    os.makedirs(os.path.dirname(a['bin']), mode=0o755, exist_ok=True)
+    with open(a['bin'] + '.new', 'wb') as f: f.write(blob)
+    os.chmod(a['bin'] + '.new', 0o755); os.replace(a['bin'] + '.new', a['bin'])
+
+def healthy(a):
+    for _ in range(15):
+        time.sleep(2)
+        if subprocess.run(['systemctl', 'is-active', '-q', a['svc']]).returncode == 0 and subprocess.run(a['check'], capture_output=True).returncode == 0: return True
+    return False
+
+failed = False
+for a in APPS:
+    try:
+        there = os.path.exists(a['bin'])
+        if INSTALL and there: continue
+        new, asset = newest(a); dotted = '.'.join(map(str, new))
+        if not there: place(a, fetch(a, asset)); print(f"{a['name']} {dotted} installed"); continue
+        cur = version(subprocess.run([a['bin'], '--version'], capture_output=True, text=True).stdout)
+        if new <= cur: print(f"{a['name']}: {'.'.join(map(str, cur))} is up to date"); continue
+        blob = fetch(a, asset); os.replace(a['bin'], a['bin'] + '.old'); place(a, blob); subprocess.run(['systemctl', 'restart', a['svc']])
+        if healthy(a): print(f"{a['name']}: updated to {dotted}")
+        else:
+            os.replace(a['bin'] + '.old', a['bin']); subprocess.run(['systemctl', 'restart', a['svc']]); failed = True
+            print(f"{a['name']}: {dotted} did not work, so {'.'.join(map(str, cur))} is back")
+    except Exception as e: failed = True; print(f"{a['name']}: {type(e).__name__}: {e}")
+sys.exit(failed)

@@ -15,19 +15,20 @@ Usage: sudo ./install.sh [options]
   --city-ar NAME     the same city in Arabic, for the Arabic dashboard
   --timezone ZONE    your own time zone, such as Asia/Baghdad (default: the server's)
   --allowance GB     monthly data in your server plan, to show how much is left
+  --counts WHAT      what your provider counts: "out" for only outgoing data, or "both" (default)
   --device NAME      name of your first device (default: Phone)
   --front SITE       website the Telegram proxy looks like (default: www.microsoft.com)
   --address IP       public IPv4 address, if it cannot be found by itself
 U
 }
-CITY= CITY_AR= ZONE= ALLOWANCE= DEVICE=Phone FRONT=www.microsoft.com ADDRESS=
+CITY= CITY_AR= ZONE= ALLOWANCE= COUNTS= DEVICE=Phone FRONT=www.microsoft.com ADDRESS=
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0;;
-    --city|--city-ar|--timezone|--allowance|--device|--front|--address) [ $# -ge 2 ] || die "$1 needs a value.";;
+    --city|--city-ar|--timezone|--allowance|--counts|--device|--front|--address) [ $# -ge 2 ] || die "$1 needs a value.";;
     *) usage >&2; die "unknown option $1";;
   esac
-  case "$1" in --city) CITY=$2;; --city-ar) CITY_AR=$2;; --timezone) ZONE=$2;; --allowance) ALLOWANCE=$2;; --device) DEVICE=$2;; --front) FRONT=$2;; --address) ADDRESS=$2;; esac
+  case "$1" in --city) CITY=$2;; --city-ar) CITY_AR=$2;; --timezone) ZONE=$2;; --allowance) ALLOWANCE=$2;; --counts) COUNTS=$2;; --device) DEVICE=$2;; --front) FRONT=$2;; --address) ADDRESS=$2;; esac
   shift 2
 done
 
@@ -42,6 +43,7 @@ esac
 [ -d /run/systemd/system ] || die "this server does not use systemd."
 case "$(dpkg --print-architecture)" in amd64|arm64) ;; *) die "this processor type is not supported.";; esac
 [[ -z "$ALLOWANCE" || "$ALLOWANCE" =~ ^[0-9]{1,7}$ ]] || die "--allowance is a number of GB, such as 1000."
+[[ -z "$COUNTS" || "$COUNTS" = out || "$COUNTS" = both ]] || die "--counts is out or both."
 [[ "$FRONT" =~ ^[a-z0-9.-]+\.[a-z]+$ ]] || die "--front is a website name, such as www.microsoft.com."
 [ -z "$ZONE" ] || [ -f "/usr/share/zoneinfo/$ZONE" ] || [ ! -d /usr/share/zoneinfo ] || die "unknown time zone $ZONE. Use a name like Europe/Berlin."
 AGAIN=; [ -f /etc/my-vpn.json ] && AGAIN=1
@@ -87,12 +89,12 @@ install -m 644 panel/static/* /opt/my-vpn/static/
 install -m 755 server/my-vpn server/my-vpn-firewall server/my-vpn-update /usr/local/sbin/
 install -m 644 server/*.service server/*.timer /etc/systemd/system/
 install -D -m 644 server/wg-quick-my-vpn.conf /etc/systemd/system/wg-quick@wg0.service.d/my-vpn.conf
-python3 -I - "$ADDRESS" "$CITY" "$CITY_AR" "$ZONE" "$ALLOWANCE" "$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)" <<'PY'
+python3 -I - "$ADDRESS" "$CITY" "$CITY_AR" "$ZONE" "$ALLOWANCE" "$COUNTS" "$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)" <<'PY'
 import json, os, sys
 p = '/etc/my-vpn.json'; c = json.load(open(p)) if os.path.exists(p) else {}
-for k, v in zip(('address', 'city', 'city_ar', 'timezone', 'allowance_gb'), sys.argv[1:6]):
+for k, v in zip(('address', 'city', 'city_ar', 'timezone', 'allowance_gb', 'counts'), sys.argv[1:7]):
     if v: c[k] = int(v) if k == 'allowance_gb' else v
-c.setdefault('timezone', sys.argv[6] or 'UTC')
+c.setdefault('timezone', sys.argv[7] or 'UTC')
 with open(p + '.new', 'w') as f: json.dump(c, f, indent=1, ensure_ascii=False)
 os.replace(p + '.new', p)
 PY

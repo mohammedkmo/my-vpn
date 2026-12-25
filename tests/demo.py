@@ -1,7 +1,7 @@
 """The dashboard with sample data, on your own computer: python3 tests/demo.py, then open http://localhost:8899 (admin / demo-password-1)."""
 import sys,os,json,time,random,math,tempfile,secrets,base64,http.server
 S=os.path.dirname(os.path.abspath(__file__)); D=tempfile.mkdtemp(prefix='my-vpn-demo')
-json.dump(dict(address='203.0.113.5',city=os.environ.get('DEMO_CITY','Frankfurt'),city_ar=os.environ.get('DEMO_CITY_AR','فرانكفورت'),timezone='Europe/Berlin',allowance_gb=int(os.environ.get('DEMO_GB','1024'))),open(D+'/config.json','w'))
+json.dump(dict(address='203.0.113.5',city=os.environ.get('DEMO_CITY','Frankfurt'),city_ar=os.environ.get('DEMO_CITY_AR','فرانكفورت'),timezone='Europe/Berlin',allowance_gb=int(os.environ.get('DEMO_GB','1024')),counts=os.environ.get('DEMO_COUNTS','both')),open(D+'/config.json','w'))
 port=os.environ.get('DEMO_PORT','8899')
 os.environ.update(PANEL_DATA=D,PANEL_WG_CONF=D+'/wg0.conf',PANEL_CONFIG=D+'/config.json',PANEL_HOST='127.0.0.1',PANEL_PORT=port,PANEL_ORIGIN='http://localhost:'+port,PANEL_PROXY='1')
 sys.path.insert(0,S+'/../panel'); import panel as p
@@ -18,7 +18,7 @@ def dump():
 p.wg_dump=dump; p.wg_up=lambda: True; p.wg_sync=lambda t: synced.append(t); p.genkey=p.genpsk=k; p.pubkey=lambda x:k()
 p.qr=lambda t:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><rect width="29" height="29" fill="#fff"/>'+''.join(f'<rect x="{x}" y="{y}" width="1" height="1"/>' for x in range(2,27) for y in range(2,27) if random.random()<.5)+'</svg>'
 p.active=lambda u:True; p.restart=lambda u:None; p.reboot=lambda:None
-net=[2e10]; p.net_bytes=lambda: net.__setitem__(0,net[0]+1e6) or int(net[0])
+net=[1e10]; p.net_bytes=lambda: net.__setitem__(0,net[0]+5e5) or (int(net[0]),int(net[0]*1.1))
 p.machine=lambda:dict(cpu=.07,mem_used=2.3e8,mem_total=4.32e8,disk_used=3.6e9,disk_total=2e10,uptime=93000,updates_checked=int(time.time()-7200),reboot_needed=False)
 PX={f'203.0.113.5:{x}':[5e4,4e5] for x in (50001,50002)}; PX.update({'198.51.100.20:40001':[9e3,8e4],'192.0.2.44:41000':[2e4,3e6],'198.51.100.9:5555':[900,4000]})
 def px():

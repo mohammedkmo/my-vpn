@@ -15,6 +15,7 @@ SECURE, BEHIND_PROXY = ORIGIN.startswith('https'), os.environ.get('PANEL_PROXY')
 ADGUARD = f'http://{SERVER_IP}:3000'
 ENDPOINT = f'{CFG["address"]}:51820'
 QUOTA = CFG['allowance_gb'] * 1024 ** 3 if CFG.get('allowance_gb') else None  # monthly transfer in the server plan
+COUNTS = 'out' if CFG.get('counts') == 'out' else 'both'     # what the provider counts: data sent, or sent and received
 SESSION_DAYS = 30
 SERVICES = {'vpn': 'wg-quick@wg0', 'blocking': 'adguardhome', 'telegram': 'mtg'}
 TELEGRAM = [ipaddress.ip_network(n) for n in ('149.154.160.0/20', '91.108.0.0/16', '91.105.192.0/23', '95.161.64.0/20', '185.76.151.0/24')]
@@ -59,11 +60,14 @@ def restart(unit): run('systemctl', 'restart', unit, timeout=60)
 def reboot(): run('systemctl', 'reboot')
 
 def net_bytes():
+    """(sent, received) by the server's network card since it started."""
     card = next((f[0] for f in map(str.split, open('/proc/net/route')) if f[1] == '00000000'), None)   # the one with the default route
     for l in open('/proc/net/dev'):
         n, _, rest = l.strip().partition(':')
-        if n == card: f = rest.split(); return int(f[0]) + int(f[8])
-    return 0
+        if n == card: f = rest.split(); return int(f[8]), int(f[0])
+    return 0, 0
+
+def counted(net): return net[0] if COUNTS == 'out' else net[0] + net[1]
 
 def proxy_sockets():
     """(people's connections to the proxy, the proxy's own connections to ordinary websites), each {ip:port: (bytes in, bytes out)}."""
@@ -171,13 +175,13 @@ class Sampler(threading.Thread):
         if dump is not None and set(dump) != {d['public'] for d in st['devices'] if d['enabled']}:   # paused, deleted or added, but WireGuard did not follow
             try: wg_sync(render_conf(st, runtime=True)); dump = wg_dump()
             except Exception as e: print('devices out of step:', type(e).__name__, e, file=sys.stderr, flush=True)
-        cur = {p: (now, v[2], v[3]) for p, v in (dump or {}).items()}; cur['net'] = (now, net_bytes(), 0)
+        cur = {p: (now, v[2], v[3]) for p, v in (dump or {}).items()}; cur['card'] = (now, *net_bytes())
         with lock:
             for k, (t, a, b) in cur.items():
                 p = self.prev.get(k)
-                if p is None: da, db_ = (a, b) if k != 'net' else (0, 0)
+                if p is None: da, db_ = (a, b) if k != 'card' else (0, 0)
                 else: da, db_ = (a - p[1] if a >= p[1] else a), (b - p[2] if b >= p[2] else b)
-                dev = 'net' if k == 'net' else ids.get(k)
+                dev = 'net' if k == 'card' else ids.get(k)
                 if dev is None: continue
                 x = self.pending.setdefault(dev, [0, 0]); x[0] += da; x[1] += db_
                 if p and 0 < now - p[0] < 60: rates[dev] = (da / (now - p[0]), db_ / (now - p[0]))
@@ -279,7 +283,7 @@ def live(_):
                          up=round(r[0]), down=round(r[1]), today=t.get(d['id'], (0, 0)), month=m.get(d['id'], (0, 0))))
     net = m.get('net', (0, 0))
     return dict(now=now, me=getattr(here, 'ip', None), sampled=stamp, vpn=dump is not None, devices=devs, blocking=cached('blocking', 10, blocking_summary),
-                telegram=cached('tg', 10, lambda: active(SERVICES['telegram'])), people=proxy_people(st, dump), month_used=net[0] + net[1], quota=QUOTA, city=CFG.get('city'), city_ar=CFG.get('city_ar'))
+                telegram=cached('tg', 10, lambda: active(SERVICES['telegram'])), people=proxy_people(st, dump), month_used=counted(net), quota=QUOTA, counts=COUNTS, city=CFG.get('city'), city_ar=CFG.get('city_ar'))
 
 def history(q):
     rng = q.get('range', 'day'); dev = q.get('device'); now = int(time.time()); out = []; c = db()
@@ -384,7 +388,7 @@ def set_site(b):
 
 def server(_):
     m = totals()[1].get('net', (0, 0)); c = db(); first = c.execute('select min(day) from daily').fetchone()[0]; c.close()
-    return dict(machine(), services={k: active(u) for k, u in SERVICES.items()}, month_used=m[0] + m[1], quota=QUOTA, counting_since=first, endpoint=ENDPOINT, city=CFG.get('city'), city_ar=CFG.get('city_ar'))
+    return dict(machine(), services={k: active(u) for k, u in SERVICES.items()}, month_used=counted(m), quota=QUOTA, counts=COUNTS, counting_since=first, endpoint=ENDPOINT, city=CFG.get('city'), city_ar=CFG.get('city_ar'))
 
 def service_restart(b):
     if b.get('service') not in SERVICES: raise Oops('Unknown service.', 404)

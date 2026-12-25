@@ -22,7 +22,7 @@ Go one step at a time, in the language I write in, in plain words. Wait for my a
 
 2. Firewall. If the provider has one, tell me where to open UDP 51820 and TCP 443 for everyone. Leave SSH (TCP 22) as it is. Nothing else needs to be open.
 
-3. Details. Ask which city the server is in, my time zone (such as Asia/Baghdad), and a name for my first device.
+3. Details. Ask which city the server is in, my time zone (such as Asia/Baghdad), and a name for my first device. Then find out how much data a month my server plan includes, and whether the provider counts only outgoing data or both directions. Look it up if you can. If not, tell me where to find it.
 
 4. Connect to the server over SSH. If you can run commands on my computer, show me each one and run it after I agree. If you cannot, give me one command at a time to paste, and tell me what I should see.
 
@@ -30,7 +30,9 @@ Go one step at a time, in the language I write in, in plain words. Wait for my a
 
 curl -fsSL https://github.com/mohammedkmo/my-vpn/archive/refs/heads/main.tar.gz | tar -xz
 cd my-vpn-main
-sudo ./install.sh --city "Frankfurt" --timezone "Asia/Baghdad" --device "Phone"
+sudo ./install.sh --city "Frankfurt" --timezone "Asia/Baghdad" --device "Phone" --allowance 1000 --counts out
+
+"--allowance" is the monthly data in GB (1 TB is 1000). "--counts" is out or both. If my plan has no limit, or we cannot find it, leave both out.
 
 It takes about two minutes and ends with a list of checks. Every line should say ok.
 
@@ -67,7 +69,7 @@ You need a server with Ubuntu 22.04 or newer, or Debian 12 or newer, a public IP
 
 4. Scan the code with the [WireGuard app](https://www.wireguard.com/install/), turn it on, and open <http://10.66.0.1>.
 
-Every option is optional: `--city`, `--city-ar`, `--timezone`, `--allowance` (GB a month in your server plan), `--device`, `--front` (the website the Telegram proxy looks like) and `--address`.
+Every option is optional: `--city`, `--city-ar`, `--timezone`, `--allowance` (GB a month in your server plan), `--counts` (`out` if your provider counts only outgoing data, otherwise `both`), `--device`, `--front` (the website the Telegram proxy looks like) and `--address`.
 
 ## What you get
 

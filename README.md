@@ -114,4 +114,4 @@ Then open <http://localhost:8899>. `python3 tests/demo.py` in one terminal and `
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The fonts are DM Sans and Noto Kufi Arabic, under the [SIL Open Font License](licenses/). mtg (MIT) and AdGuard Home (GPL-3.0) are downloaded from their makers and are not part of this repository. This project is not connected to WireGuard, Telegram or AdGuard. WireGuard is a registered trademark of Jason A. Donenfeld.
+MIT, see [LICENSE](LICENSE). The fonts are DM Sans and Noto Kufi Arabic, under the [SIL Open Font License](licenses/). The website uses [Lucide](https://lucide.dev) icons (ISC). The Claude and ChatGPT names and logos belong to Anthropic and OpenAI. mtg (MIT) and AdGuard Home (GPL-3.0) are downloaded from their makers and are not part of this repository. This project is not connected to WireGuard, Telegram, AdGuard, Anthropic or OpenAI. WireGuard is a registered trademark of Jason A. Donenfeld.

@@ -18,7 +18,11 @@ function measure() {
   }
   draw(performance.now());
 }
-const line = (a, b) => out.forEach(p => p.setAttribute('d', `M${a}L${b}`));
+function line(a, b) {   // the calm line, with the shield halfway along what can be seen of it
+  out.forEach(p => p.setAttribute('d', `M${a}L${b}`));
+  const size = innerWidth <= 820 ? 2.1 : 3, x = (a[0] + b[0]) / 2 - 12 * size, y = (a[1] + b[1]) / 2 - 12 * size;
+  $('shield').setAttribute('transform', `translate(${x} ${y}) scale(${size})`);
+}
 function draw(t) {   // one pen stroke: loops that swell in the middle and pull tight before the bar
   if (!g) return; const n = 520, k = t / 6000, turns = 7 * Math.PI * 2; let d = '';
   for (let i = 0; i <= n; i++) {

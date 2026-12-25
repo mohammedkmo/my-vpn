@@ -7,6 +7,7 @@ set -euo pipefail
 systemctl disable -q --now my-vpn-update.timer my-vpn-panel mtg adguardhome wg-quick@wg0 my-vpn-firewall || true
 /usr/local/sbin/my-vpn-firewall down || true
 rm -f /etc/systemd/system/{my-vpn-panel,my-vpn-firewall,my-vpn-update,mtg,adguardhome}.service /etc/systemd/system/my-vpn-update.timer
+rm -rf /etc/systemd/system/wg-quick@wg0.service.d/my-vpn.conf; rmdir /etc/systemd/system/wg-quick@wg0.service.d 2>/dev/null || true
 rm -f /etc/my-vpn.json /etc/mtg.toml /etc/wireguard/wg0.conf /etc/sysctl.d/99-my-vpn.conf /etc/apt/apt.conf.d/52my-vpn
 rm -f /usr/local/bin/mtg /usr/local/bin/mtg.old /usr/local/sbin/{my-vpn,my-vpn-firewall,my-vpn-update}
 rm -rf /opt/my-vpn /opt/adguardhome /var/lib/my-vpn /var/lib/adguardhome

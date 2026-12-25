@@ -96,6 +96,7 @@ To update My VPN itself, run the download and `sudo ./install.sh` again. Your de
 - Anyone with your QR code or Telegram link can use your server. Share them only with people you trust.
 - The dashboard uses plain `http` because it can only be reached through the VPN, which already encrypts it. Browsers may still write "Not secure".
 - Looked-up site names stay on your server for 7 days, and the addresses of Telegram proxy users for 30 days, so the dashboard can show them.
+- VPN devices cannot reach your provider's private network through the server, only the internet and each other.
 - IPv6 traffic goes into the VPN and stops there, so it cannot leak around it.
 - Some countries and providers restrict VPNs and proxies. Check the rules that apply to you.
 

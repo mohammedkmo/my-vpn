@@ -15,7 +15,7 @@ def dump():
         if on: c[0]+=random.uniform(2e4,9e4)*(1+i*6); c[1]+=random.uniform(1e5,9e5)*(1+i*6)
         out[d['public']]=('198.51.100.20:4%d'%i if on else '(none)',int(time.time()-40) if on else (int(time.time()-90000) if i==2 else 0),int(c[0]),int(c[1]))
     return out
-p.wg_dump=dump; p.wg_sync=lambda t: synced.append(t); p.genkey=p.genpsk=k; p.pubkey=lambda x:k()
+p.wg_dump=dump; p.wg_up=lambda: True; p.wg_sync=lambda t: synced.append(t); p.genkey=p.genpsk=k; p.pubkey=lambda x:k()
 p.qr=lambda t:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><rect width="29" height="29" fill="#fff"/>'+''.join(f'<rect x="{x}" y="{y}" width="1" height="1"/>' for x in range(2,27) for y in range(2,27) if random.random()<.5)+'</svg>'
 p.active=lambda u:True; p.restart=lambda u:None; p.reboot=lambda:None
 net=[2e10]; p.net_bytes=lambda: net.__setitem__(0,net[0]+1e6) or int(net[0])

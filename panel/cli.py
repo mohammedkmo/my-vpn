@@ -85,7 +85,7 @@ def check():
     line(eventually(lambda: dig('example.com')[:1].isdigit()), 'Websites are found', 'Website lookups fail: journalctl -u adguardhome')
     line(eventually(lambda: dig('doubleclick.net') == '0.0.0.0'), 'Ads are blocked', 'Ads are not blocked: the block lists may not have downloaded yet')
     line(eventually(lambda: p.active('mtg')) and subprocess.run(['bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/443'], capture_output=True).returncode == 0, 'The Telegram proxy is running on TCP port 443', 'The Telegram proxy is not running: journalctl -u mtg')
-    line(p.active('my-vpn-firewall'), 'The firewall rules are in place', 'The firewall rules are missing: journalctl -u my-vpn-firewall')
+    line(subprocess.run(['/usr/local/sbin/my-vpn-firewall', 'check']).returncode == 0, 'The firewall rules are in place', 'Some firewall rules are missing: sudo my-vpn-firewall up puts them back')
     seen = [w[1] for w in (p.wg_dump() or {}).values() if w[1]]
     print('  info    ' + ('A device last connected ' + time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(max(seen))) if seen else 'No device has connected yet'))
     return ok

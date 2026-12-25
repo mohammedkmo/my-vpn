@@ -86,6 +86,7 @@ install -m 644 panel/panel.py panel/cli.py /opt/my-vpn/
 install -m 644 panel/static/* /opt/my-vpn/static/
 install -m 755 server/my-vpn server/my-vpn-firewall server/my-vpn-update /usr/local/sbin/
 install -m 644 server/*.service server/*.timer /etc/systemd/system/
+install -D -m 644 server/wg-quick-my-vpn.conf /etc/systemd/system/wg-quick@wg0.service.d/my-vpn.conf
 python3 -I - "$ADDRESS" "$CITY" "$CITY_AR" "$ZONE" "$ALLOWANCE" "$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)" <<'PY'
 import json, os, sys
 p = '/etc/my-vpn.json'; c = json.load(open(p)) if os.path.exists(p) else {}
@@ -98,7 +99,8 @@ PY
 my-vpn setup "$DEVICE"
 systemctl daemon-reload
 systemctl enable -q my-vpn-firewall wg-quick@wg0
-systemctl restart my-vpn-firewall
+my-vpn-firewall up || die "the server refused a firewall rule, so the VPN was not started."   # not a restart: that would drop connected devices
+systemctl start my-vpn-firewall
 systemctl is-active -q wg-quick@wg0 || systemctl start wg-quick@wg0
 
 say "Setting up ad blocking and the Telegram proxy"

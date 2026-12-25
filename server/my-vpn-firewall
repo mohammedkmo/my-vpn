@@ -1,37 +1,49 @@
 #!/bin/bash
 # The VPN's own firewall rules, in their own chains, so other rules on the server are left alone.
-# "down" removes them again.
+#   up     add them. Fails if any rule is refused, and then the VPN does not start
+#   check  see that every rule is in place
+#   down   remove them
 set -u
+MODE=${1:-up}; FAILED=0
+case "$MODE" in up|check|down) ;; *) echo "Usage: my-vpn-firewall up|check|down" >&2; exit 2;; esac
 ipt() { iptables -w "$@"; }
+must() { "$@" || { echo "Firewall rule missing or refused: ${*:2}" >&2; FAILED=1; }; }
 chain() { # table, built-in chain, our chain
-  if [ "$MODE" = down ]; then while ipt -t "$1" -D "$2" -j "$3" 2>/dev/null; do :; done; ipt -t "$1" -F "$3" 2>/dev/null; ipt -t "$1" -X "$3" 2>/dev/null; return 1; fi
-  ipt -t "$1" -N "$3" 2>/dev/null; ipt -t "$1" -F "$3"; ipt -t "$1" -C "$2" -j "$3" 2>/dev/null || ipt -t "$1" -I "$2" 1 -j "$3"
+  T=$1 C=$3
+  case "$MODE" in
+    up) ipt -t "$T" -N "$C" 2>/dev/null; must ipt -t "$T" -F "$C"; ipt -t "$T" -C "$2" -j "$C" 2>/dev/null || must ipt -t "$T" -I "$2" 1 -j "$C";;
+    check) must ipt -t "$T" -C "$2" -j "$C" 2>/dev/null;;
+    down) while ipt -t "$T" -D "$2" -j "$C" 2>/dev/null; do :; done; ipt -t "$T" -F "$C" 2>/dev/null; ipt -t "$T" -X "$C" 2>/dev/null;;
+  esac
 }
-MODE=${1:-up}
+rule() { case "$MODE" in up) must ipt -t "$T" -A "$C" "$@";; check) must ipt -t "$T" -C "$C" "$@" 2>/dev/null;; esac; }
 
 # who may reach the server itself
-if chain filter INPUT MYVPN-IN; then
-  ipt -A MYVPN-IN -i wg0 -j ACCEPT
-  ipt -A MYVPN-IN -i lo -j ACCEPT
-  ipt -A MYVPN-IN -d 10.66.0.1 -j DROP                       # the dashboard and DNS answer VPN devices only
-  ipt -A MYVPN-IN -p udp --dport 51820 -j ACCEPT
-  ipt -A MYVPN-IN -p tcp --dport 443 -j ACCEPT
-fi
-# what VPN devices may reach through the server
-if chain filter FORWARD MYVPN-FWD; then
-  ipt -A MYVPN-FWD -i wg0 -d 169.254.0.0/16 -j DROP          # cloud providers keep server credentials there
-  ipt -A MYVPN-FWD -i wg0 -j ACCEPT
-  ipt -A MYVPN-FWD -o wg0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
-fi
-if chain nat POSTROUTING MYVPN-OUT; then
-  ipt -t nat -A MYVPN-OUT -s 10.66.0.0/24 ! -o wg0 -j MASQUERADE
-fi
-if chain mangle FORWARD MYVPN-MSS; then
-  ipt -t mangle -A MYVPN-MSS -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
-fi
+chain filter INPUT MYVPN-IN
+rule -i wg0 -j ACCEPT
+rule -i lo -j ACCEPT
+rule -d 10.66.0.1 -j DROP                                  # the dashboard and DNS answer VPN devices only
+rule -p udp --dport 51820 -j ACCEPT
+rule -p tcp --dport 443 -j ACCEPT
+
+# what passes through the server: VPN devices reach each other and the internet, but not the provider's private
+# network, where cloud providers also keep server credentials. Nothing outside can start a connection to a device.
+chain filter FORWARD MYVPN-FWD
+rule -i wg0 -o wg0 -j ACCEPT
+for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16 168.63.129.16/32; do rule -i wg0 -d "$net" -j DROP; done
+rule -i wg0 -j ACCEPT
+rule -o wg0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+rule -o wg0 -j DROP
+
+chain nat POSTROUTING MYVPN-OUT
+rule -s 10.66.0.0/24 ! -o wg0 -j MASQUERADE
+
+chain mangle FORWARD MYVPN-MSS
+rule -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+
 # every ordinary DNS lookup from a VPN device goes to the ad blocker, whatever DNS server the device asks for
-if chain nat PREROUTING MYVPN-DNS; then
-  ipt -t nat -A MYVPN-DNS -i wg0 -p udp --dport 53 -j DNAT --to-destination 10.66.0.1:53
-  ipt -t nat -A MYVPN-DNS -i wg0 -p tcp --dport 53 -j DNAT --to-destination 10.66.0.1:53
-fi
-exit 0
+chain nat PREROUTING MYVPN-DNS
+rule -i wg0 -p udp --dport 53 -j DNAT --to-destination 10.66.0.1:53
+rule -i wg0 -p tcp --dport 53 -j DNAT --to-destination 10.66.0.1:53
+
+exit $FAILED

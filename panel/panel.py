@@ -48,6 +48,7 @@ def wg_dump():
         f = r.split('\t'); out[f[0]] = (f[2], int(f[4]), int(f[5]), int(f[6]))
     return out
 
+def wg_up(): return os.path.exists('/sys/class/net/wg0')
 def wg_sync(text): run('wg', 'syncconf', 'wg0', '/dev/stdin', stdin=text)
 def genkey(): return run('wg', 'genkey').strip()
 def pubkey(k): return run('wg', 'pubkey', stdin=k).strip()
@@ -145,7 +146,7 @@ def save(st):
     """Save the device list, the file WireGuard starts from, and the running VPN, without dropping other devices."""
     write_private(os.path.join(DATA, 'state.json'), json.dumps(st, indent=1))
     write_private(WG_CONF, render_conf(st))
-    if wg_dump() is not None: wg_sync(render_conf(st, runtime=True))
+    if wg_up(): wg_sync(render_conf(st, runtime=True))      # an error here reaches the person: a removed device must not stay connected
 
 def client_conf(st, d):
     if not d.get('private'): raise Oops('This device was set up before this dashboard, so its key is not stored here. Make a new QR code to replace it.', 409)
@@ -166,7 +167,10 @@ class Sampler(threading.Thread):
         with lock: self._sample()
 
     def _sample(self):
-        now = time.time(); dump = wg_dump(); ids = {d['public']: d['id'] for d in load()['devices']}; rates = {}
+        now = time.time(); dump = wg_dump(); st = load(); ids = {d['public']: d['id'] for d in st['devices']}; rates = {}
+        if dump is not None and set(dump) != {d['public'] for d in st['devices'] if d['enabled']}:   # paused, deleted or added, but WireGuard did not follow
+            try: wg_sync(render_conf(st, runtime=True)); dump = wg_dump()
+            except Exception as e: print('devices out of step:', type(e).__name__, e, file=sys.stderr, flush=True)
         cur = {p: (now, v[2], v[3]) for p, v in (dump or {}).items()}; cur['net'] = (now, net_bytes(), 0)
         with lock:
             for k, (t, a, b) in cur.items():
@@ -401,13 +405,16 @@ def set_password(pw):
 token_hash = lambda t: hashlib.sha256(t.encode()).hexdigest()
 fails, login_lock = [], threading.Lock()
 
-def login(b):
+def check_password(pw, wrong, known=True):
+    """The only way a password is checked: one at a time, and six wrong ones in five minutes stop everyone's tries."""
     with login_lock:
         now = time.time(); fails[:] = [f for f in fails if now - f < 300]
         if len(fails) >= 6: raise Oops('Too many wrong passwords. Wait five minutes, then try again.', 429)
-        if str(b.get('user', '')).strip().lower() != 'admin' or not pw_ok(str(b.get('password', ''))[:200]):
-            fails.append(now); raise Oops('That username or password is not right.', 401)
+        if not (pw_ok(str(pw)[:200]) and known): fails.append(now); raise wrong
         fails.clear()
+
+def login(b):
+    check_password(b.get('password', ''), Oops('That username or password is not right.', 401), str(b.get('user', '')).strip().lower() == 'admin')
     t = secrets.token_urlsafe(32); c = db(); c.execute('insert into sessions values(?,?)', (token_hash(t), int(time.time()))); c.commit(); c.close(); return t
 
 def session_ok(t):
@@ -417,7 +424,7 @@ def session_ok(t):
     c.close(); return ok
 
 def change_password(b):
-    if not pw_ok(str(b.get('current', ''))[:200]): raise Oops('Your current password is not right.', 403)
+    check_password(b.get('current', ''), Oops('Your current password is not right.', 403))
     new = str(b.get('new', ''))
     if not 12 <= len(new) <= 200: raise Oops('Use at least 12 characters for the new password.')
     set_password(new); c = db(); c.execute('delete from sessions'); c.commit(); c.close()
